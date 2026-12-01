@@ -1,25 +1,57 @@
 
-<svg class="zea zea-happy" width="160" height="200" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zea, the SMRF guide">
+<svg class="zea zea-happy" width="110" height="138" viewBox="0 0 160 200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Zea, the SMRF guide">
   <defs>
-    <linearGradient id="zeaBody" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#64B5F6"/><stop offset="1" stop-color="#1565C0"/>
+    <radialGradient id="zhappy1body" cx="0.34" cy="0.28" r="0.85">
+      <stop offset="0" stop-color="#8DB4FF"/><stop offset="0.35" stop-color="#3D6BEA"/>
+      <stop offset="0.75" stop-color="#1D3AA8"/><stop offset="1" stop-color="#13265C"/>
+    </radialGradient>
+    <radialGradient id="zhappy1germ" cx="0.5" cy="0.35" r="0.65">
+      <stop offset="0" stop-color="#F5EFC6" stop-opacity="0.7"/><stop offset="1" stop-color="#A5BCD6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="zhappy1leaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7DC36B"/><stop offset="1" stop-color="#2F7D32"/>
     </linearGradient>
+    <linearGradient id="zhappy1arm" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3D6BEA"/><stop offset="1" stop-color="#1D3AA8"/>
+    </linearGradient>
+    <radialGradient id="zhappy1eye" cx="0.4" cy="0.35" r="0.7">
+      <stop offset="0" stop-color="#2A3F7A"/><stop offset="1" stop-color="#0B1B3F"/>
+    </radialGradient>
+    <radialGradient id="zhappy1blush" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#E8798F" stop-opacity="0.85"/><stop offset="1" stop-color="#E8798F" stop-opacity="0"/>
+    </radialGradient>
   </defs>
-  <path d="M60 34 Q58 22 61 10" stroke="#2E7D32" stroke-width="4" fill="none" stroke-linecap="round"/>
-  <path d="M60 22 Q40 4 26 14 Q42 26 60 22 Z" fill="#43A047"/>
-  <path d="M61 16 Q78 -2 96 6 Q82 22 61 16 Z" fill="#66BB6A"/>
-  <path d="M24 100 Q12 106 14 116" stroke="#1565C0" stroke-width="6" fill="none" stroke-linecap="round"/>
-     <path d="M96 100 Q108 106 106 116" stroke="#1565C0" stroke-width="6" fill="none" stroke-linecap="round"/>
-  <path d="M60 30 C88 34 104 66 102 100 C100 128 82 144 60 144 C38 144 20 128 18 100 C16 66 32 34 60 30 Z"
-        fill="url(#zeaBody)" stroke="#0B2E59" stroke-width="2.5"/>
-  <ellipse cx="44" cy="58" rx="10" ry="6" fill="#ffffff" opacity="0.35" transform="rotate(-25 44 58)"/>
-  <ellipse cx="46" cy="90" rx="10" ry="11" fill="#ffffff"/>
-  <ellipse cx="74" cy="90" rx="10" ry="11" fill="#ffffff"/>
-  <circle cx="47" cy="91" r="5" fill="#0B2E59"/><circle cx="75" cy="91" r="5" fill="#0B2E59"/>
-  <circle cx="48.5" cy="89" r="1.6" fill="#ffffff"/><circle cx="76.5" cy="89" r="1.6" fill="#ffffff"/>
+  <ellipse cx="80" cy="190" rx="44" ry="6" fill="#0B1B3F" opacity="0.18"/>
+  <path d="M24 116 Q8 126 12 146" stroke="url(#zhappy1arm)" stroke-width="10" fill="none" stroke-linecap="round"/>
+     <path d="M136 116 Q152 126 148 146" stroke="url(#zhappy1arm)" stroke-width="10" fill="none" stroke-linecap="round"/>
+  <!-- husk-leaf tuft and corn silk -->
+  <path d="M80 34 Q62 6 34 10 Q52 28 80 34 Z" fill="url(#zhappy1leaf)"/>
+  <path d="M80 34 Q60 18 40 13" stroke="#2F7D32" stroke-width="1.2" fill="none" opacity="0.6"/>
+  <path d="M82 34 Q98 2 128 4 Q110 26 82 34 Z" fill="url(#zhappy1leaf)"/>
+  <path d="M82 34 Q104 14 122 7" stroke="#2F7D32" stroke-width="1.2" fill="none" opacity="0.6"/>
+  <path d="M81 32 Q76 14 86 8 Q94 4 90 -2" stroke="#E9C46A" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <path d="M83 32 Q88 18 98 16" stroke="#F5EFC6" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+  <!-- kernel body: dented crown, tapering to the tip cap -->
+  <path d="M80 34 C100 24 134 30 140 62 C146 94 134 130 114 156 C102 171 92 178 80 178 C68 178 58 171 46 156 C26 130 14 94 20 62 C26 30 60 24 80 34 Z"
+        fill="url(#zhappy1body)" stroke="#0B1B3F" stroke-width="2.4"/>
+  <!-- germ (embryo face of the kernel) -->
+  <path d="M80 136 C94 136 100 150 96 162 C93 170 87 173 80 173 C73 173 67 170 64 162 C60 150 66 136 80 136 Z" fill="url(#zhappy1germ)" opacity="0.8"/>
+  <path d="M66 34 Q80 42 94 34" stroke="#0B1B3F" stroke-width="2" fill="none" opacity="0.35" stroke-linecap="round"/>
+  <!-- mottling, rim shade and gloss -->
+  <g fill="#0B1B3F" opacity="0.12"><circle cx="40" cy="80" r="2"/><circle cx="122" cy="96" r="2.4"/><circle cx="112" cy="58" r="1.6"/><circle cx="46" cy="130" r="1.8"/></g>
+  <path d="M136 70 C142 100 130 132 112 154" stroke="#0B1B3F" stroke-width="6" fill="none" opacity="0.18" stroke-linecap="round"/>
+  <ellipse cx="50" cy="56" rx="15" ry="9" fill="#ffffff" opacity="0.55" transform="rotate(-28 50 56)"/>
+  <ellipse cx="66" cy="44" rx="4" ry="2.6" fill="#ffffff" opacity="0.8" transform="rotate(-20 66 44)"/>
+  <!-- tip cap -->
+  <path d="M70 174 Q80 186 90 174 Q80 178 70 174 Z" fill="#C9A66B" stroke="#4A2E27" stroke-width="1"/>
   
-  <ellipse cx="34" cy="104" rx="6" ry="3.5" fill="#F48FB1" opacity="0.55"/>
-  <ellipse cx="86" cy="104" rx="6" ry="3.5" fill="#F48FB1" opacity="0.55"/>
-  <path d="M48 106 Q60 118 72 106" stroke="#0B2E59" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-  <path d="M42 128 Q60 134 78 128" stroke="#90CAF9" stroke-width="2" fill="none" opacity="0.7"/>
+  <ellipse cx="61" cy="92" rx="11" ry="13" fill="url(#zhappy1eye)"/>
+     <ellipse cx="57.5" cy="87" rx="4.2" ry="5" fill="#ffffff"/>
+     <circle cx="65" cy="97" r="2" fill="#ffffff" opacity="0.85"/> <ellipse cx="101" cy="92" rx="11" ry="13" fill="url(#zhappy1eye)"/>
+     <ellipse cx="97.5" cy="87" rx="4.2" ry="5" fill="#ffffff"/>
+     <circle cx="105" cy="97" r="2" fill="#ffffff" opacity="0.85"/>
+  <ellipse cx="44" cy="108" rx="11" ry="7" fill="url(#zhappy1blush)"/>
+  <ellipse cx="116" cy="108" rx="11" ry="7" fill="url(#zhappy1blush)"/>
+  <path d="M69 111 Q80 123 91 111" stroke="#4D0E12" stroke-width="3.6" fill="none" stroke-linecap="round"/><path d="M76 116 Q80 120 84 116" fill="#E8798F"/>
+  
 </svg>

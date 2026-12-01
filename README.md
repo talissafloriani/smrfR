@@ -15,6 +15,19 @@ install.packages("smrfR", repos = NULL, type = "source")
 remotes::install_github("talissafloriani/smrfR")
 ```
 
+## Vignette
+
+**[Read the vignette online](https://talissafloriani.github.io/smrfR/)**: "Design the model: SMRF on maize" follows SMRF from the first sketch to the final model and runs the full pipeline on the maize example.
+
+<a href="https://talissafloriani.github.io/smrfR/"><img src="man/figures/vignette_preview.jpg" width="600" alt="smrfR vignette"/></a>
+
+To open it from R, install with the vignette and call `vignette()`:
+
+```r
+remotes::install_github("talissafloriani/smrfR", build_vignettes = TRUE)
+vignette("smrfR")
+```
+
 ## Open the pilot app
 
 ```r
