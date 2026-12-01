@@ -176,6 +176,171 @@ plot_permutation(pt, main = "", dark = TRUE)
 <div class="divider"></div>
 
 <div class="section-kicker">03.</div>
+<h2>The functions, part by part</h2>
+
+<p class="lede">Each card says what the function does, what every argument controls, when you would change it, and what comes back. Defaults are the settings of the SMRF manuscript unless the card says otherwise.</p>
+
+::: {.fn}
+### `maize_example`: the data
+
+A list with everything SMRF needs. Use it as a template for your own data.
+
+| Element | What it is |
+|---|---|
+| `X` | Lines x SNPs matrix coded **-1 / 0 / +1** (homozygous minor, heterozygous, homozygous major). Row names are line ids, column names are SNP names. |
+| `y` | The phenotype, one value per row of `X`, in the same order. |
+| `K` | Lines x lines VanRaden kinship matrix, same order as `X`. |
+| `map` | One row per SNP: `snp`, `chr`, `pos`, alleles `a1`/`a2` and `maf`. Only used to put the results on a genome axis. |
+| `qtn` | The true QTNs of the simulation, with their effects. Real data has no such element. |
+
+For your own panel, `read_plink_bed("prefix")` reads `prefix.bed/.bim/.fam` into the same coding, and `vanraden_kinship(X)` builds `K`. Missing genotypes are allowed in `X`; they are mean-imputed for the trees.
+:::
+
+::: {.fn}
+### `smrf_stage1(y, K)`: remove relatedness
+
+Fits the intercept-only linear mixed model **y = 1μ + g + e**, with **g ~ N(0, σ²g K)** and **e ~ N(0, σ²e I)**, by maximum likelihood. It then returns the conditional residuals **e = y − μ − ĝ** (with μ and ĝ at their estimates): the part of the trait that kinship does not explain. Those residuals are what the forest analyses.
+
+| Argument | Meaning |
+|---|---|
+| `y` | Phenotype vector. |
+| `K` | Kinship matrix in the same order as `y`. |
+
+| Returned element | Meaning |
+|---|---|
+| `residuals` | The conditional residuals e that go to Stage 2. |
+| `g_hat` | BLUP of the polygenic effect ĝ for each line. |
+| `beta_hat` | Estimated intercept μ. |
+| `sigma_g`, `sigma_e` | Genetic and residual standard deviations. |
+| `h2` | σ²g / (σ²g + σ²e): how much of the trait is relatedness. A very high h2 leaves little signal in the residuals. |
+| `seconds` | Run time. |
+:::
+
+::: {.fn}
+### `smrf(X, y, K, ...)`: both stages in one call
+
+Runs Stage 1 (unless you pass `stage1`), grows the forest on the residuals and ranks the SNPs.
+
+| Argument | Default | What it controls |
+|---|---|---|
+| `X`, `y`, `K` | | Markers, phenotype, kinship. |
+| `n_trees` | 100 | Number of bootstrap trees. More trees give a smoother, more stable importance ranking; time grows linearly. The manuscript used 50. |
+| `max_depth` | `NULL` | Deepest level a tree may reach. `NULL` grows until the leaves are pure, as published; 10 is a good pilot value. Deeper trees use more SNPs, so more markers get FI > 0. |
+| `engine` | `"fast"` | `"fast"` scores every SNP of a node at once with matrix products; `"original"` is the published loop. Both grow **the same trees** with the same seed. |
+| `mtry` | `NULL` | SNPs tried at each node. `NULL` tries all of them, as in SMRF. A number (for example `sqrt(ncol(X))`) makes trees more random and faster. |
+| `criterion` | `"unweighted"` | Split score. `"unweighted"` is MSE_left + MSE_right, as published; `"weighted"` weights each side by its size, as CART does. |
+| `map` | `NULL` | SNP map; adds `chr` and `pos` to the importance table and sorts it along the genome. |
+| `stage1` | `NULL` | A saved `smrf_stage1()` result, so Stage 1 is not refitted. |
+| `on_tree` | `NULL` | A function `function(i, tree, seconds)` called after every tree (the app uses it for the live timer). |
+
+| Returned element | Meaning |
+|---|---|
+| `importance` | One row per SNP: `feature_importance` (split frequency, the SMRF score), `mdi` (mean decrease in impurity), `chr`, `pos`. |
+| `trees` | The forest; each tree records its bootstrap rows in `attr(tree, "inbag")`. |
+| `timing` | One row per tree: `seconds`, `depth`, `leaves`, `splits`. |
+| `stage1` | The Stage 1 result. |
+| `forest_seconds`, `settings` | Total forest time and the settings used. |
+:::
+
+::: {.fn}
+### `top_markers(fit, n)` and the two importance scores
+
+`top_markers()` returns the `n` SNPs with the highest feature importance, with MDI as the tie-breaker.
+
+- **`feature_importance`** (`calculate_feature_importance()`): every split in a tree hands out one unit of credit. If several SNPs tie for the best split, they share that unit equally. The total is averaged over trees. A SNP with **FI = 0** was never used for a split; SMRF reports the SNPs with **FI > 0** as the localised regions.
+- **`mdi`** (`mdi_importance()`): each split credits its SNP with the drop in residual sum of squares. It weighs big splits more, so it is a useful second view of the same forest.
+:::
+
+::: {.fn}
+### `smrf_permutation_test()`: is there any signal at all?
+
+The question is genome-wide: do the SNPs predict the residuals better than chance? Stage 1 is fitted once. The lines are split once into a training set and a test set. A forest is trained on the training residuals and scored on the test set:
+
+**T = MSE_null − MSE_full**
+
+Here MSE_null predicts 0 for everyone, and MSE_full uses the forest. The residual vector is then shuffled `B` times, which breaks any link between SNPs and trait. Each time the forest is refitted on the same split. The empirical p-value is **(1 + number of T_perm ≥ T_obs) / (B + 1)**.
+
+| Argument | Default | What it controls |
+|---|---|---|
+| `X` | | Marker matrix. |
+| `stage1` | | A `smrf_stage1()` result, or a residual vector. |
+| `B` | 100 | **Number of permutations.** The smallest p-value you can get is 1/(B + 1): 0.0099 with B = 100, 0.002 with B = 500, 0.001 with B = 999. Time grows linearly with B. |
+| `test_frac` | 0.3 | Share of lines held out to score T. A larger test set gives a steadier T but less data to train on. |
+| `n_trees` | 20 | Trees per forest, used for the observed fit and for every permutation. |
+| `max_depth` | 8 | Depth limit of the SMRF backend. It is ignored by ranger. |
+| `mtry` | `NULL` | SNPs tried per node. `NULL` means all SNPs for the SMRF backend and √p for ranger. |
+| `engine` | `"fast"` | Tree engine of the SMRF backend. |
+| `backend` | `"smrf"` | `"smrf"` uses this package's trees; `"ranger"` uses the ranger package, as in the manuscript, and is much faster. |
+| `seed` | 123 | Fixes the train/test split and the permutations, so the test is reproducible. |
+| `on_perm` | `NULL` | A function `function(b, T_b)` called after each permutation, for progress. |
+
+The result holds `T_obs`, the null values `T_perm`, `p_value`, `mse_null`, `mse_full`, the test and training ids, and `seconds`. `plot_permutation()` draws the null histogram with T_obs marked.
+
+To change the number of permutations, change `B`. The other arguments set how each forest is grown:
+
+```{r perm-more, eval = FALSE}
+# manuscript setting: ranger, 100 trees per forest, 100 permutations
+smrf_permutation_test(m$X, s1, B = 100, n_trees = 100, backend = "ranger")
+
+# finer p-value: 999 permutations (smallest possible p = 0.001)
+smrf_permutation_test(m$X, s1, B = 999, n_trees = 100, backend = "ranger")
+
+# same test with the SMRF trees themselves, a bigger test set and another split
+smrf_permutation_test(m$X, s1, B = 200, n_trees = 20, max_depth = 8,
+                      backend = "smrf", test_frac = 0.4, seed = 42)
+```
+
+A quick run with the SMRF trees:
+
+```{r perm-smrf}
+pt_smrf <- smrf_permutation_test(m$X, s1, B = 20, n_trees = 10, max_depth = 6,
+                                 backend = "smrf")
+pt_smrf
+mean(pt_smrf$T_perm >= pt_smrf$T_obs)   # share of shuffles that beat the real data
+```
+
+Read this output with care. Ten shallow trees, trained on 70% of 300 lines, are too weak a forest to beat "predict 0" on the held-out lines, so T_obs is near zero and p is large. A large p here says the *test* had little power, not that the QTNs are absent. That is why the global test uses bigger forests (`n_trees = 100` with ranger above gives p = 0.0099). Raise `n_trees` before raising `B`: `B` only sets how finely p is measured, while the forest sets whether there is a signal to measure.
+:::
+
+::: {.fn}
+### Simulating a trait: `simulate_additive_trait()`
+
+This picks `n_qtn` SNPs, or uses the ones you name in `qtn`, and gives them additive effects `effect`, `effect²`, `effect³` and so on. That is the simplePHENOTYPES convention of the manuscript. Noise is then added so the QTNs explain `h2` of the variance. With a kinship `K` and `h2_poly > 0`, a polygenic background is added on top, which is what Stage 1 is designed to remove. `min_maf` keeps random QTNs away from rare SNPs, and `seed` makes the draw reproducible. It returns `y` and a `qtn` table.
+
+```{r sim}
+sim <- simulate_additive_trait(m$X, n_qtn = 3, effect = 0.8, h2 = 0.5,
+                               K = m$K, h2_poly = 0.3, seed = 2)
+sim$qtn
+```
+:::
+
+::: {.fn}
+### Trees, timing and speed
+
+| Function | What it does |
+|---|---|
+| `grow_forest(X, y, n_trees, max_depth, engine, mtry, criterion, on_tree)` | Stage 2 on any response, for example residuals you computed yourself. Same arguments as `smrf()`. |
+| `tree_timing(forest)` | One row per tree: seconds, depth, leaves and splits. |
+| `predict_forest(trees, X)` | Average prediction of the forest for new lines. |
+| `benchmark_engines(X, y, n_snps, n_trees, max_depth)` | Grows the same trees with both engines on 250 to 2,000 SNPs and reports seconds per tree. `same_trees = TRUE` confirms identical results. |
+:::
+
+::: {.fn}
+### Plots
+
+All plots take `dark = TRUE` for the navy style used on this page and `main` for the title.
+
+| Function | Key arguments |
+|---|---|
+| `plot_importance(fit, qtn, measure)` | `qtn`: SNP names drawn as wine diamonds. `measure`: `"feature_importance"` or `"mdi"`. |
+| `plot_tree_timing(fit)` | Bar per tree with the mean time. |
+| `plot_tree(tree, markers, max_levels, qtn)` | Draws one tree: SNP and threshold at each split, mean residual and n at each leaf. `max_levels` limits the depth drawn. |
+| `plot_permutation(pt)` | Null distribution of T with T_obs and p. |
+:::
+
+<div class="divider"></div>
+
+<div class="section-kicker">04.</div>
 <h2>The pilot lab</h2>
 
 <p>The same steps run interactively in the Shiny app, with a live timer for every tree. Zea, a blue maize kernel, guides each step in Portuguese or English.</p>

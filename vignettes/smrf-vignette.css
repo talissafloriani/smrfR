@@ -80,7 +80,26 @@ img { border: 0 !important; background: transparent !important; }
 .divider { height: 2px; margin: 3.5rem 0 2.5rem; background: linear-gradient(90deg, transparent, var(--sky), var(--rose), transparent); opacity: .5; }
 .foot { color: var(--muted) !important; font-size: .82rem; text-align: center; }
 
+.lede { color: var(--muted) !important; max-width: 760px; margin: .6rem 0 1.6rem; }
+.fn { background: rgba(10,21,51,.78); border: 1px solid rgba(165,188,214,.18); border-left: 4px solid var(--rose);
+  border-radius: 18px; padding: 1.2rem 1.4rem 1rem; margin: 0 0 1.4rem; }
+.fn h3 { font-size: 1.25rem !important; margin-bottom: .6rem !important; }
+.fn h3 code { font-size: 1.05rem; background: rgba(79,141,255,.16) !important; color: #fff !important; }
+.fn p, .fn li { font-size: .92rem; }
+.fn table { width: 100%; border-collapse: collapse; margin: .8rem 0 1rem; font-size: .86rem; background: transparent !important; }
+.fn th { text-align: left; color: var(--cream) !important; font-weight: 600; border-bottom: 2px solid var(--rose) !important;
+  padding: .45rem .6rem; background: transparent !important; }
+.fn td { color: var(--ink) !important; border-bottom: 1px solid rgba(165,188,214,.14) !important; padding: .45rem .6rem; vertical-align: top;
+  background: transparent !important; }
+.fn tr:nth-child(even) td { background: rgba(165,188,214,.04) !important; }
+.fn col { width: auto !important; }
+.fn td:first-child { white-space: nowrap; width: 1%; }
+.fn td:nth-child(2):not(:last-child) { white-space: nowrap; width: 1%; }
+.fn td code, .fn li code, .fn p code { font-size: .82em; }
+.fn pre { margin: .6rem 0 !important; }
+
 @media (max-width: 800px) {
+  .fn td:first-child { white-space: normal; }
   .hero, .final, .recipe, .duo { grid-template-columns: 1fr; }
   .recipe .label { text-align: left; } .recipe .label::after { display: none; }
   .tablet { width: 100%; } .phone { display: none; } .pen { display: none; }
