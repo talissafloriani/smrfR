@@ -1,0 +1,30 @@
+Package: smrfR
+Type: Package
+Title: Statistical-Genomics Mixed Random Forest (SMRF)
+Version: 0.1.0
+Authors@R: person("Talissa", "Floriani", role = c("aut", "cre"),
+    email = "talissa2@illinois.edu")
+Description: Two-stage genome-wide association with a mixed model and a random
+    forest. Stage 1 fits an intercept-only linear mixed model with a kinship
+    matrix and keeps the conditional residuals; Stage 2 grows regression trees
+    on those residuals using SNP markers, and markers are ranked by
+    split-frequency feature importance. Includes a fast vectorised split search
+    that grows the same trees as the published code, an empirical residual
+    permutation test, a small maize (Ames panel) example and an interactive
+    Shiny app for step-by-step pilot runs.
+License: MIT + file LICENSE
+Encoding: UTF-8
+LazyData: true
+Depends: R (>= 4.1)
+Imports:
+    stats,
+    graphics,
+    grDevices,
+    utils
+Suggests:
+    shiny (>= 1.7),
+    bslib,
+    ranger,
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+RoxygenNote: 7.3.1
