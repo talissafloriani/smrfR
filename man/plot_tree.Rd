@@ -4,7 +4,7 @@
 \alias{plot_tree}
 \title{Draw the top of one tree}
 \usage{
-plot_tree(tree, markers = NULL, max_levels = 4, qtn = NULL)
+plot_tree(tree, markers = NULL, max_levels = 4, qtn = NULL, dark = FALSE)
 }
 \arguments{
 \item{tree}{One tree.}
@@ -13,7 +13,9 @@ plot_tree(tree, markers = NULL, max_levels = 4, qtn = NULL)
 
 \item{max_levels}{Levels to draw.}
 
-\item{qtn}{Optional marker names highlighted in gold.}
+\item{qtn}{Optional marker names highlighted in wine.}
+
+\item{dark}{Dark background.}
 }
 \description{
 Draw the top of one tree

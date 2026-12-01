@@ -4,12 +4,14 @@
 \alias{plot_permutation}
 \title{Permutation null distribution}
 \usage{
-plot_permutation(x, main = "Permutation null distribution of T")
+plot_permutation(x, main = "Permutation null distribution of T", dark = FALSE)
 }
 \arguments{
 \item{x}{A [smrf_permutation_test()] result.}
 
 \item{main}{Title.}
+
+\item{dark}{Dark background.}
 }
 \description{
 Permutation null distribution

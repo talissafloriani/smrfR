@@ -1,0 +1,199 @@
+---
+title: "Design the model: SMRF on maize"
+output:
+  rmarkdown::html_vignette:
+    css: smrf-vignette.css
+vignette: >
+  %\VignetteIndexEntry{Design the model: SMRF on maize}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.retina = 2, dev = "png", dev.args = list(bg = "#0B1B3F"))
+library(smrfR)
+raw_html <- function(x) knitr::asis_output(paste0("\n```{=html}\n", x, "\n```\n"))
+has_ranger <- requireNamespace("ranger", quietly = TRUE)
+```
+
+<div class="hero">
+<div>
+<div class="section-kicker">01.</div>
+<h2>Design<br>the Model</h2>
+</div>
+<div>
+<p><b>SMRF</b> (Statistical-genomics Mixed Random Forest) looks for the regions of the genome behind a trait while it accounts for how related the lines are. It works in two stages: a mixed model with a kinship matrix removes the relatedness signal from the phenotype, and a random forest grown on what is left ranks the SNPs by how often the trees split on them.</p>
+<p>This vignette follows that idea from the first sketch to the final model, using a real slice of the Ames maize diversity panel that ships with the package: 300 inbred lines, 2,000 SNPs and a simulated trait with two causal QTNs.</p>
+</div>
+</div>
+
+<div class="sketch">
+
+```{r sketch, echo = FALSE}
+raw_html(paste(readLines("sketch.html", warn = FALSE), collapse = "\n"))
+```
+
+</div>
+
+```{r parts, include = FALSE}
+data(maize_example)
+m <- maize_example
+set.seed(1)
+fit <- smrf(m$X, m$y, m$K, n_trees = 50, max_depth = 10, map = m$map)
+
+orb <- function(file, expr) {
+  grDevices::png(file, width = 520, height = 520, res = 110, bg = "#0B1B3F")
+  on.exit(grDevices::dev.off())
+  force(expr)
+}
+orb_dir <- tempfile("orbs"); dir.create(orb_dir)
+orb_src <- function(name) file.path(orb_dir, paste0(name, ".png"))
+orb(orb_src("kinship"), {
+  K <- m$K; o <- stats::hclust(stats::as.dist(max(K) - K))$order
+  zl <- stats::quantile(K[upper.tri(K)], c(0.01, 0.995))
+  graphics::par(mar = c(0, 0, 0, 0))
+  graphics::image(pmin(pmax(K[o, o], zl[1]), zl[2]), zlim = zl, axes = FALSE,
+                  col = grDevices::colorRampPalette(c("#0B1B3F", "#1F4FD8", "#4F8DFF", "#A5BCD6", "#C2405A"))(80))
+})
+orb(orb_src("tree"), plot_tree(fit$trees[[1]], markers = fit$markers, max_levels = 2, qtn = m$qtn$snp, dark = TRUE))
+orb(orb_src("importance"), {
+  graphics::par(mar = c(0, 0, 0, 0))
+  plot_importance(fit, qtn = m$qtn$snp, main = "", dark = TRUE)
+})
+```
+
+<div class="final">
+<div class="parts">
+<div class="part"><div class="orb"><img src="`r orb_src("kinship")`" alt="kinship"></div>
+<div><h3>Stage 1<br>Kinship</h3><p>An intercept-only mixed model with the VanRaden matrix. The residuals e are the trait after relatedness.</p></div></div>
+<div class="part"><div class="orb"><img src="`r orb_src("tree")`" alt="tree"></div>
+<div><h3>Stage 2<br>Trees</h3><p>Bootstrap trees split e on SNP genotypes. Ties at the best split share the credit.</p></div></div>
+<div class="part"><div class="orb"><img src="`r orb_src("importance")`" alt="importance"></div>
+<div><h3>Marker<br>Importance</h3><p>How often each SNP splits a node, averaged over trees. Non-zero values localise regions.</p></div></div>
+</div>
+<div>
+<div class="final-title">Final model</div>
+
+```{r cob, echo = FALSE}
+raw_html(smrfR:::cob_svg())
+```
+
+</div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section-kicker">02.</div>
+<h2>Run it</h2>
+
+<div class="recipe">
+<div class="label"><h3>Load the panel</h3><p>Lines x SNPs coded -1/0/+1, the trait and the kinship matrix.</p></div>
+<div class="panel">
+
+```{r load}
+library(smrfR)
+data(maize_example)
+m <- maize_example
+dim(m$X)
+m$qtn[, c("snp", "chr", "effect")]
+```
+
+</div>
+
+<div class="label"><h3>Stage 1</h3><p>Mixed model: how much of the trait is relatedness.</p></div>
+<div class="panel">
+
+```{r stage1}
+s1 <- smrf_stage1(m$y, m$K)
+s1
+```
+
+</div>
+
+<div class="label"><h3>Stage 2</h3><p>Fifty trees at depth 10, as in the manuscript. The fast split search grows the same trees as the published code.</p></div>
+<div class="panel">
+
+```{r stage2}
+set.seed(1)
+fit <- smrf(m$X, m$y, stage1 = s1, n_trees = 50, max_depth = 10,
+            engine = "fast", map = m$map)
+fit
+```
+
+</div>
+
+<div class="label"><h3>Rank the SNPs</h3><p>The top markers sit on top of, or right next to, the true QTNs.</p></div>
+<div class="panel">
+
+```{r top}
+top_markers(fit, 6)[, c("marker", "chr", "pos", "feature_importance")]
+```
+
+</div>
+
+<div class="label"><h3>Global test</h3><p>Permute the residuals and refit to get an empirical p-value.</p></div>
+<div class="panel">
+
+```{r perm, eval = has_ranger}
+pt <- smrf_permutation_test(m$X, s1, B = 100, n_trees = 100, backend = "ranger")
+pt
+```
+
+</div>
+</div>
+
+<div class="duo">
+<div class="tile"><h3>Genome-wide importance</h3>
+
+```{r imp-plot, echo = FALSE, fig.width = 7, fig.height = 4.2}
+plot_importance(fit, qtn = m$qtn$snp, main = "", dark = TRUE)
+```
+
+</div>
+<div class="tile"><h3>Time to grow each tree</h3>
+
+```{r time-plot, echo = FALSE, fig.width = 7, fig.height = 4.2}
+plot_tree_timing(fit, main = "", dark = TRUE)
+```
+
+</div>
+<div class="tile"><h3>Inside tree 1</h3>
+
+```{r tree-plot, echo = FALSE, fig.width = 7, fig.height = 4.2}
+plot_tree(fit$trees[[1]], markers = fit$markers, max_levels = 3, qtn = m$qtn$snp, dark = TRUE)
+```
+
+</div>
+<div class="tile"><h3>Permutation null</h3>
+
+```{r perm-plot, echo = FALSE, fig.width = 7, fig.height = 4.2, eval = has_ranger}
+plot_permutation(pt, main = "", dark = TRUE)
+```
+
+</div>
+</div>
+
+<div class="divider"></div>
+
+<div class="section-kicker">03.</div>
+<h2>The pilot lab</h2>
+
+<p>The same steps run interactively in the Shiny app, with a live timer for every tree. Zea, a blue maize kernel, guides each step in Portuguese or English.</p>
+
+```r
+smrfR::run_smrf_app()
+```
+
+<div class="devices">
+<div class="pen"></div>
+<div class="tablet"><img src="figures/app_tablet.jpg" alt="smrfR app on a tablet"></div>
+<div class="phone"><img src="figures/app_phone.jpg" alt="smrfR app on a phone"></div>
+</div>
+
+```{r zea, echo = FALSE}
+moods <- c(happy = "ready", thinking = "growing trees...", party = "found the QTN!", worried = "hmm, check h2")
+raw_html(paste0('<div class="zea-row">', paste(vapply(names(moods), function(k)
+  sprintf("<figure>%s<figcaption>%s</figcaption></figure>", smrfR:::zea_svg(k, 150), moods[[k]]), ""), collapse = ""), "</div>"))
+```
+
+<p class="foot">smrfR · Statistical-genomics Mixed Random Forest · maize example from the Ames diversity panel</p>

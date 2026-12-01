@@ -1,0 +1,55 @@
+<svg viewBox="0 0 1060 360" width="100%" xmlns="http://www.w3.org/2000/svg" class="hand" font-family="Caveat, cursive">
+  <defs>
+    <filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="3" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="2.6"/></filter>
+    <marker id="ah" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10" fill="none" stroke="#fff" stroke-width="1.6"/></marker>
+  </defs>
+  <g filter="url(#rough)" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- left: a maize kernel, its genotype and relatives -->
+    <path d="M95 95 C110 88 140 92 146 118 C152 146 140 178 120 200 C110 212 102 216 95 216 C88 216 80 212 70 200 C50 178 38 146 44 118 C50 92 80 88 95 95 Z"/>
+    <path d="M95 150 C106 150 110 166 107 182 C104 194 100 198 95 198 C90 198 86 194 83 182 C80 166 84 150 95 150 Z"/>
+    <path d="M82 96 Q95 102 108 96"/>
+    <path d="M95 92 Q88 70 70 66 M96 92 Q104 70 124 64"/>
+    <path d="M150 120 L238 82" marker-end="url(#ah)"/>
+    <path d="M152 150 L236 150" marker-end="url(#ah)"/>
+    <path d="M146 182 L236 218" marker-end="url(#ah)"/>
+    <!-- SNP row -->
+    <rect x="250" y="62" width="26" height="22" rx="4"/><rect x="282" y="62" width="26" height="22" rx="4"/><rect x="314" y="62" width="26" height="22" rx="4"/>
+    <!-- kinship grid -->
+    <rect x="250" y="134" width="40" height="34"/><path d="M263 134 V168 M277 134 V168 M250 145 H290 M250 157 H290"/>
+    <!-- phenotype curve -->
+    <path d="M250 236 Q268 236 276 214 Q284 192 292 214 Q300 236 318 236"/>
+    <!-- bracket -->
+    <path d="M512 64 Q526 64 526 80 V220 Q526 236 512 236"/>
+    <path d="M526 150 Q552 150 552 262 Q552 326 470 326" marker-end="url(#ah)"/>
+    <!-- arrow to the model -->
+    <path d="M538 112 Q560 100 580 96" marker-end="url(#ah)" stroke-width="2.6"/>
+    <!-- right: helix over a tree -->
+    <path d="M590 70 C620 30 650 110 680 70 S740 30 770 70 S830 110 860 70"/>
+    <path d="M590 70 C620 110 650 30 680 70 S740 110 770 70 S830 30 860 70" stroke="#E8798F"/>
+    <path d="M612 56 V84 M650 60 V80 M700 58 V82 M742 56 V84 M790 60 V80 M836 58 V82" stroke-width="1.6"/>
+    <path d="M725 120 V170 M725 170 L655 220 M725 170 L795 220 M655 220 L620 270 M655 220 L690 270 M795 220 L765 270 M795 220 L835 270"/>
+    <circle cx="725" cy="170" r="7"/><circle cx="655" cy="220" r="7"/><circle cx="795" cy="220" r="7"/>
+    <circle cx="620" cy="274" r="5"/><circle cx="690" cy="274" r="5"/><circle cx="765" cy="274" r="5"/><circle cx="835" cy="274" r="5"/>
+    <path d="M725 98 V116" marker-end="url(#ah)"/>
+    <!-- annotation arrows -->
+    <path d="M866 62 Q890 40 900 36" marker-end="url(#ah)" stroke-width="1.6"/>
+    <path d="M736 168 Q840 150 896 120" marker-end="url(#ah)" stroke-width="1.6"/>
+    <path d="M806 222 Q860 210 896 192" marker-end="url(#ah)" stroke-width="1.6"/>
+    <path d="M842 278 Q880 280 896 262" marker-end="url(#ah)" stroke-width="1.6"/>
+  </g>
+  <g fill="#fff" font-size="27">
+    <text x="40" y="52">Maize line</text>
+    <text x="348" y="80" font-size="22">SNPs -1 / 0 / +1</text>
+    <text x="300" y="158" font-size="23">kinship K</text>
+    <text x="326" y="232" font-size="23">phenotype y</text>
+    <text x="270" y="334" font-size="25">Base of the model</text>
+    <text x="905" y="30" font-size="25">Details</text>
+    <text x="905" y="58" font-size="20">- Stage 1: LMM,</text><text x="918" y="78" font-size="20">keep residuals e</text>
+    <text x="905" y="112" font-size="20">- Stage 2: split</text><text x="918" y="132" font-size="20">SNPs on e</text>
+    <text x="905" y="184" font-size="20">- ties share</text><text x="918" y="204" font-size="20">the credit</text>
+    <text x="905" y="256" font-size="20">- permutation</text><text x="918" y="276" font-size="20">&#8594; global p</text>
+    <text x="600" y="330" font-size="24" fill="#F5EFC6">not used in any split &#8594; FI = 0</text>
+  </g>
+</svg>

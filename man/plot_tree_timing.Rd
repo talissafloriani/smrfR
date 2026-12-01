@@ -4,12 +4,14 @@
 \alias{plot_tree_timing}
 \title{Time per tree}
 \usage{
-plot_tree_timing(x, main = "Time to grow each tree")
+plot_tree_timing(x, main = "Time to grow each tree", dark = FALSE)
 }
 \arguments{
 \item{x}{An [smrf()] fit, a forest, or a [tree_timing()] data.frame.}
 
 \item{main}{Title.}
+
+\item{dark}{Dark background.}
 }
 \description{
 Time per tree

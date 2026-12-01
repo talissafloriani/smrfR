@@ -4,7 +4,9 @@ library(shiny)
 library(bslib)
 library(smrfR)
 
-source("mascot.R", local = TRUE)
+zea_svg <- smrfR:::zea_svg
+helix_svg <- smrfR:::helix_svg
+bp <- function(mar = c(4, 4.5, 2.5, 1)) smrfR:::smrf_par(smrfR:::smrf_style(FALSE), mar)
 source("messages.R", local = TRUE)
 
 data("maize_example", package = "smrfR", envir = environment())
@@ -14,15 +16,16 @@ steps <- c("data", "pheno", "stage1", "trees", "importance", "perm")
 step_icon <- c(data = "1", pheno = "2", stage1 = "3", trees = "4", importance = "5", perm = "6")
 
 theme <- bs_theme(
-  version = 5, primary = pal[["blue"]], secondary = pal[["sky"]], info = pal[["sky"]],
-  bg = "#F7FBFF", fg = pal[["navy"]],
-  base_font = font_collection("Inter", "Segoe UI", "Helvetica Neue", "Arial", "sans-serif"),
-  heading_font = font_collection("Inter", "Segoe UI", "Helvetica Neue", "Arial", "sans-serif"),
-  "border-radius" = "0.8rem"
+  version = 5, primary = pal[["blue"]], secondary = pal[["wine"]], info = pal[["sky"]],
+  danger = pal[["wine"]], bg = "#EEF3FB", fg = pal[["navy"]],
+  base_font = font_collection("Plus Jakarta Sans", "Inter", "Segoe UI", "Helvetica Neue", "Arial", "sans-serif"),
+  heading_font = font_collection("Fraunces", "Georgia", "serif"),
+  "border-radius" = "1rem"
 )
 
-vb <- function(title, value, sub = NULL) {
-  value_box(title = title, value = value, p(sub), theme = value_box_theme(bg = pal[["mist"]], fg = pal[["navy"]]))
+vb <- function(title, value, sub = NULL, tone = "blue") {
+  value_box(title = title, value = value, p(sub), class = paste0("vb-", tone),
+            theme = value_box_theme(bg = if (tone == "wine") pal[["wine"]] else pal[["blue"]], fg = "white"))
 }
 
 nav_buttons <- function(back = NULL, nxt = NULL) {
@@ -32,10 +35,17 @@ nav_buttons <- function(back = NULL, nxt = NULL) {
 }
 
 ui <- page_sidebar(
-  title = div(class = "app-title", span(class = "logo-dot"), "SMRF", span(class = "subtitle", "pilot lab")),
+  title = div(class = "app-hero",
+    div(class = "hero-text",
+      div(class = "hero-kicker", "Statistical-genomics Mixed Random Forest"),
+      div(class = "app-title", HTML('smrf<span class="r">R</span>'), span(class = "subtitle", "pilot lab \u00b7 maize genomics"))),
+    div(class = "hero-helix", HTML(helix_svg(620, 90, turns = 3.2, rungs = 10)))),
   theme = theme,
   fillable = FALSE,
-  tags$head(tags$link(rel = "stylesheet", href = "smrf.css")),
+  tags$head(
+    tags$link(rel = "preconnect", href = "https://fonts.googleapis.com"),
+    tags$link(rel = "stylesheet", href = "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"),
+    tags$link(rel = "stylesheet", href = "smrf.css")),
   sidebar = sidebar(
     width = 300, open = "always",
     div(class = "mascot-box", uiOutput("mascot"), uiOutput("bubble")),
@@ -116,7 +126,7 @@ ui <- page_sidebar(
               uiOutput("vb_rft"), uiOutput("vb_tpt"), uiOutput("vb_depth"), uiOutput("vb_scale")),
             navset_card_underline(
               nav_panel("Time per tree", plotOutput("plot_timing", height = 280)),
-              nav_panel("Look inside tree 1", plotOutput("plot_tree", height = 360)),
+              nav_panel("Look inside tree 1", div(class = "dark-plot", plotOutput("plot_tree", height = 360))),
               nav_panel("Engine benchmark",
                 p("Grows the same 3 trees (max_depth 8) with both engines on 250 to 2,000 SNPs. Same seed, so the trees are identical; only the time changes."),
                 actionButton("bench_go", "Run benchmark", class = "btn-outline-primary"),
@@ -130,7 +140,7 @@ ui <- page_sidebar(
           radioButtons("imp_measure", NULL, c("Split-frequency FI (SMRF)" = "feature_importance",
                                                "Mean decrease in impurity" = "mdi"), inline = TRUE),
           selectInput("imp_chr", NULL, c("All chromosomes" = "all"))),
-        plotOutput("plot_imp", height = 340),
+        div(class = "dark-plot", plotOutput("plot_imp", height = 360)),
         layout_columns(col_widths = c(7, 5),
           div(h6("Top 15 markers"), tableOutput("top_table")),
           div(h6("Where are the true QTNs?"), tableOutput("qtn_rank"))),
@@ -194,18 +204,18 @@ server <- function(input, output, session) {
   output$vb_p <- renderUI(vb("SNPs", format(ncol(dat()$X), big.mark = ",")))
   output$vb_chr <- renderUI(vb("Chromosomes", length(unique(dat()$map$chr))))
   output$plot_maf <- renderPlot({
-    par(mar = c(4, 4, 2, 1))
-    hist(compute_maf(dat()$X), breaks = 25, col = pal[["sky"]], border = "white",
-         main = "Minor allele frequency", xlab = "MAF", col.main = pal[["navy"]])
+    op <- bp(); on.exit(par(op))
+    hist(compute_maf(dat()$X), breaks = 25, col = pal[["blue"]], border = "white",
+         main = "Minor allele frequency", xlab = "MAF")
   })
   output$plot_K <- renderPlot({
     K <- dat()$K; o <- stats::hclust(stats::as.dist(max(K) - K))$order
-    par(mar = c(1, 1, 2, 1))
+    op <- bp(c(1, 1, 2.5, 1)); on.exit(par(op))
     off <- K[upper.tri(K)]
     zl <- stats::quantile(off, c(0.01, 0.995))
     image(pmin(pmax(K[o, o], zl[1]), zl[2]), zlim = zl,
-          col = grDevices::colorRampPalette(c("white", pal[["ice"]], pal[["sky"]], pal[["blue"]], pal[["navy"]]))(60),
-          axes = FALSE, main = "Kinship (VanRaden, clustered)", col.main = pal[["navy"]])
+          col = grDevices::colorRampPalette(c("#FFFFFF", pal[["ice"]], pal[["sky"]], pal[["blue"]], pal[["wine"]]))(60),
+          axes = FALSE, main = "Kinship (VanRaden, clustered)")
   })
 
   # ---------------- phenotype
@@ -236,9 +246,8 @@ server <- function(input, output, session) {
   }, digits = 3, caption = "True QTNs", caption.placement = "top")
   output$plot_y <- renderPlot({
     y <- y_now()$y
-    par(mar = c(4, 4, 2, 1))
-    hist(y, breaks = 30, col = pal[["blue"]], border = "white", main = "Phenotype",
-         xlab = "y", col.main = pal[["navy"]])
+    op <- bp(); on.exit(par(op))
+    hist(y, breaks = 30, col = pal[["blue"]], border = "white", main = "Phenotype", xlab = "y")
   })
 
   # ---------------- stage 1
@@ -255,18 +264,18 @@ server <- function(input, output, session) {
   output$vb_sg <- renderUI(vb("sigma_g", if (is.null(rv$stage1)) "-" else sprintf("%.3f", rv$stage1$sigma_g)))
   output$vb_se <- renderUI(vb("sigma_e", if (is.null(rv$stage1)) "-" else sprintf("%.3f", rv$stage1$sigma_e)))
   output$vb_h2 <- renderUI(vb("h2 (Stage 1)", if (is.null(rv$stage1)) "-" else sprintf("%.2f", rv$stage1$h2)))
-  output$vb_s1t <- renderUI(vb("Time", if (is.null(rv$stage1)) "-" else sprintf("%.2f s", rv$stage1$seconds)))
+  output$vb_s1t <- renderUI(vb("Time", if (is.null(rv$stage1)) "-" else sprintf("%.2f s", rv$stage1$seconds), tone = "wine"))
   output$plot_g <- renderPlot({
-    s <- s1(); par(mar = c(4, 4, 2, 1))
+    s <- s1(); op <- bp(); on.exit(par(op))
     plot(s$g_hat + s$beta_hat, s$y, pch = 19, col = adjustcolor(pal[["blue"]], 0.6),
          xlab = "beta + g_hat (relatedness)", ylab = "y", main = "Phenotype vs polygenic fit",
-         col.main = pal[["navy"]], bty = "n")
-    abline(0, 1, col = pal[["gold"]], lwd = 2)
+         bty = "n")
+    abline(0, 1, col = pal[["wine"]], lwd = 2)
   })
   output$plot_e <- renderPlot({
-    s <- s1(); par(mar = c(4, 4, 2, 1))
-    hist(s$residuals, breaks = 30, col = pal[["sky"]], border = "white",
-         main = "Residuals the forest will learn", xlab = "e", col.main = pal[["navy"]])
+    s <- s1(); op <- bp(); on.exit(par(op))
+    hist(s$residuals, breaks = 30, col = pal[["wine"]], border = "white",
+         main = "Residuals the forest will learn", xlab = "e")
   })
 
   # ---------------- trees
@@ -299,15 +308,15 @@ server <- function(input, output, session) {
   output$vb_depth <- renderUI(vb("Mean depth", if (is.null(rv$fit)) "-" else sprintf("%.1f", mean(rv$fit$timing$depth)),
                                  if (!is.null(rv$fit)) sprintf("%.0f leaves", mean(rv$fit$timing$leaves))))
   output$vb_scale <- renderUI({
-    if (is.null(rv$fit)) return(vb("100 replicates", "-"))
+    if (is.null(rv$fit)) return(vb("100 replicates", "-", tone = "wine"))
     tot <- rv$fit$forest_seconds * 100
     vb("100 replicates", if (tot < 120) sprintf("%.0f s", tot) else sprintf("%.1f min", tot / 60),
-       "same size, one core")
+       "same size, one core", tone = "wine")
   })
   output$plot_timing <- renderPlot(plot_tree_timing(fit()))
   output$plot_tree <- renderPlot({
     f <- fit()
-    plot_tree(f$trees[[1]], markers = f$markers, max_levels = 3, qtn = y_now()$qtn)
+    plot_tree(f$trees[[1]], markers = f$markers, max_levels = 3, qtn = y_now()$qtn, dark = TRUE)
   })
   observeEvent(input$bench_go, {
     s <- s1()
@@ -327,13 +336,13 @@ server <- function(input, output, session) {
   })
   output$plot_bench <- renderPlot({
     req(rv$bench); b <- rv$bench
-    par(mar = c(4, 4.5, 2, 1))
+    op <- bp(); on.exit(par(op))
     o <- b[b$engine == "original", ]; f <- b[b$engine == "fast", ]
-    plot(o$n_snps, o$seconds_per_tree, type = "b", pch = 19, lwd = 2, col = pal[["grey"]], log = "y",
+    plot(o$n_snps, o$seconds_per_tree, type = "b", pch = 19, lwd = 2, col = pal[["wine"]], log = "y",
          ylim = range(b$seconds_per_tree), xlab = "SNPs", ylab = "Seconds per tree (log)", bty = "n",
-         main = "Original vs fast split search", col.main = pal[["navy"]])
+         main = "Original vs fast split search")
     lines(f$n_snps, f$seconds_per_tree, type = "b", pch = 19, lwd = 2, col = pal[["blue"]])
-    legend("topleft", c("original", "fast"), col = c(pal[["grey"]], pal[["blue"]]), lwd = 2, pch = 19, bty = "n")
+    legend("topleft", c("original", "fast"), col = c(pal[["wine"]], pal[["blue"]]), lwd = 2, pch = 19, bty = "n")
   })
   output$bench_table <- renderTable({
     req(rv$bench); b <- rv$bench
@@ -356,7 +365,7 @@ server <- function(input, output, session) {
     imp
   })
   output$plot_imp <- renderPlot(plot_importance(imp_view(), qtn = y_now()$qtn, measure = input$imp_measure,
-                                                main = if (input$imp_measure == "mdi") "Mean decrease in impurity" else "SMRF feature importance"))
+                                                main = if (input$imp_measure == "mdi") "Mean decrease in impurity" else "SMRF feature importance", dark = TRUE))
   qtn_info <- reactive({
     imp <- fit()$importance; q <- y_now()$qtn
     if (!length(q)) return(NULL)
@@ -410,7 +419,7 @@ server <- function(input, output, session) {
     say(if (rv$perm$p_value <= 0.05) "perm_sig" else "perm_ns", if (rv$perm$p_value <= 0.05) "party" else "worried")
   })
   output$vb_tobs <- renderUI(vb("T observed", if (is.null(rv$perm)) "-" else sprintf("%.3g", rv$perm$T_obs)))
-  output$vb_pval <- renderUI(vb("Empirical p", if (is.null(rv$perm)) "-" else sprintf("%.3g", rv$perm$p_value),
+  output$vb_pval <- renderUI(vb(tone = "wine", "Empirical p", if (is.null(rv$perm)) "-" else sprintf("%.3g", rv$perm$p_value),
                              if (!is.null(rv$perm)) sprintf("minimum possible %.3g", 1 / (length(rv$perm$T_perm) + 1))))
   output$vb_permt <- renderUI(vb("Time", if (is.null(rv$perm)) "-" else sprintf("%.1f s", rv$perm$seconds),
                                  if (!is.null(rv$perm)) sprintf("B = 1000 would take ~%.1f min", rv$perm$seconds / length(rv$perm$T_perm) * 1000 / 60)))
@@ -443,7 +452,7 @@ server <- function(input, output, session) {
     key <- s
     output[[paste0("h_", key)]] <- renderUI(msg(paste0("title_", key)))
   })
-  output$mascot <- renderUI(HTML(zea_svg(rv$mood, size = 96)))
+  output$mascot <- renderUI(HTML(zea_svg(rv$mood, size = 118)))
   output$bubble <- renderUI({
     ev <- rv$event
     txt <- if (is.null(ev)) msg(paste0("tip_", current())) else switch(ev,

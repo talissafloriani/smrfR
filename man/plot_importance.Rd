@@ -8,7 +8,8 @@ plot_importance(
   fit,
   qtn = NULL,
   measure = "feature_importance",
-  main = "SMRF feature importance"
+  main = "SMRF feature importance",
+  dark = FALSE
 )
 }
 \arguments{
@@ -20,6 +21,8 @@ plot_importance(
 \item{measure}{"feature_importance" or "mdi".}
 
 \item{main}{Title.}
+
+\item{dark}{Dark background (navy) instead of white.}
 }
 \value{
 Invisibly, the plotted data.

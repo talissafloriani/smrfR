@@ -1,0 +1,87 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap");
+
+:root {
+  --navy: #0B1B3F; --deep: #13265C; --blue: #1F4FD8; --sky: #4F8DFF;
+  --cerulean: #A5BCD6; --wine: #7A1426; --wine-dark: #4D0E12; --rose: #C2405A;
+  --cream: #F5EFC6; --kernel: #F2C14E; --ink: #DCE6F7; --muted: #8FA3BF;
+}
+html, body {
+  background:
+    radial-gradient(1100px 700px at 75% 8%, rgba(79,141,255,.22), transparent 60%),
+    radial-gradient(900px 600px at 10% 45%, rgba(122,20,38,.20), transparent 60%),
+    radial-gradient(900px 700px at 80% 85%, rgba(79,141,255,.14), transparent 60%),
+    linear-gradient(180deg, #0D1E46, #0A1736 50%, #081230) !important;
+  color: var(--ink) !important;
+}
+body {
+  max-width: 1040px !important; margin: 0 auto !important; padding: 3rem 1.5rem 5rem !important;
+  font-family: "Plus Jakarta Sans", "Segoe UI", sans-serif !important; font-size: 16px !important; line-height: 1.65 !important;
+}
+h1.title, .author, .date { display: none; }
+h1, h2, h3, h4 { font-family: "Fraunces", Georgia, serif !important; color: #fff !important; border: 0 !important; }
+h2 { font-size: 2.6rem !important; line-height: 1.05 !important; margin: 0 !important; }
+h3 { font-size: 1.15rem !important; margin: 0 0 .2rem !important; }
+p, li { color: var(--ink) !important; }
+a { color: var(--sky) !important; }
+code { font-family: "JetBrains Mono", monospace !important; background: rgba(165,188,214,.12) !important; color: var(--cream) !important;
+  padding: .1em .35em; border-radius: 6px; }
+pre { background: transparent !important; border: 0 !important; margin: 0 !important; padding: 0 !important; }
+pre code { display: block; background: #0A1533 !important; color: #DCE6F7 !important; border: 1px solid rgba(165,188,214,.18);
+  border-radius: 14px; padding: 1rem 1.1rem !important; font-size: 13px !important; line-height: 1.55; overflow-x: auto; }
+pre:not(.r) code { color: var(--cerulean) !important; background: #081129 !important; }
+.r .co, .co { color: #6F86AD !important; font-style: italic; }
+.r .fu, .fu { color: var(--sky) !important; }
+.r .st, .st { color: #F2A3B3 !important; }
+.r .dv, .r .fl, .dv, .fl { color: var(--kernel) !important; }
+.r .at, .at { color: var(--cerulean) !important; }
+img { border: 0 !important; background: transparent !important; }
+
+.section-kicker { font-family: "Plus Jakarta Sans", sans-serif; color: var(--muted); font-size: .9rem; letter-spacing: .05em; }
+.hero { display: grid; grid-template-columns: 1fr 1.35fr; gap: 3rem; align-items: start; margin-bottom: 2.5rem; }
+.hero p { font-size: .95rem; }
+.hand { font-family: "Caveat", cursive; color: #fff; }
+.sketch { margin: 1rem 0 3rem; }
+.final { display: grid; grid-template-columns: 360px 1fr; gap: 1.5rem; align-items: center; margin: 2rem 0 3rem; }
+.parts { display: flex; flex-direction: column; gap: 1.6rem; }
+.part { display: grid; grid-template-columns: 130px 1fr; align-items: center; gap: 1rem; }
+.orb { width: 130px; height: 130px; border-radius: 50%; overflow: hidden;
+  box-shadow: 0 0 0 1px rgba(165,188,214,.25), 0 18px 40px rgba(0,0,0,.45), inset 0 0 40px rgba(79,141,255,.25); }
+.orb img { width: 100%; height: 100%; object-fit: cover; }
+.part h3 { font-size: 1.05rem !important; }
+.part p { font-size: .82rem; color: var(--muted) !important; margin: 0; }
+.final-title { text-align: center; font-family: "Fraunces", serif; color: #fff; font-weight: 700; font-size: 1.4rem; margin-bottom: .4rem; }
+.final svg:not(svg svg) { display: block; width: 100%; max-width: 470px; height: auto; margin: 0 auto; }
+
+.recipe { display: grid; grid-template-columns: 250px 1fr; gap: 1.2rem 2rem; margin: 1.5rem 0 3rem; }
+.recipe .label { text-align: right; position: relative; padding-top: .4rem; }
+.recipe .label::after { content: ""; position: absolute; right: -2rem; top: 1.25rem; width: 1.6rem; height: 2px; background: var(--rose); }
+.recipe .label h3 { color: #fff !important; }
+.recipe .label p { font-size: .82rem; color: var(--muted) !important; margin: 0; }
+.recipe .panel { min-width: 0; }
+.panel-out pre code { background: #081129 !important; }
+
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4rem; margin: 1rem 0 3rem; }
+.tile { background: rgba(10,21,51,.8); border: 1px solid rgba(165,188,214,.18); border-radius: 18px; padding: .8rem; }
+.tile h3 { margin-left: .4rem !important; }
+.tile img { width: 100%; border-radius: 12px; }
+
+.devices { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 2.2rem; margin: 3rem 0 2rem; }
+.tablet { width: 72%; padding: 14px; border-radius: 28px; background: #05091A; box-shadow: 0 30px 70px rgba(0,0,0,.6), inset 0 0 0 2px #1B2547; }
+.tablet img, .phone img { width: 100%; display: block; border-radius: 16px; }
+.phone { width: 21%; padding: 9px; border-radius: 30px; background: #05091A; box-shadow: 0 30px 70px rgba(0,0,0,.6), inset 0 0 0 2px #1B2547; }
+.phone img { border-radius: 22px; }
+.pen { position: absolute; left: 1%; bottom: 8%; width: 10px; height: 55%; border-radius: 6px; background: linear-gradient(90deg, #0A1230, #1D2A55, #0A1230); }
+
+.zea-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; margin: 1rem 0 2.5rem;
+  padding: 1.4rem 1.6rem; border-radius: 24px; background: linear-gradient(135deg, rgba(31,79,216,.25), rgba(122,20,38,.25));
+  border: 1px solid rgba(165,188,214,.2); }
+.zea-row figure { margin: 0; text-align: center; }
+.zea-row figcaption { font-family: "Caveat", cursive; font-size: 1.4rem; color: var(--cream); }
+.divider { height: 2px; margin: 3.5rem 0 2.5rem; background: linear-gradient(90deg, transparent, var(--sky), var(--rose), transparent); opacity: .5; }
+.foot { color: var(--muted) !important; font-size: .82rem; text-align: center; }
+
+@media (max-width: 800px) {
+  .hero, .final, .recipe, .duo { grid-template-columns: 1fr; }
+  .recipe .label { text-align: left; } .recipe .label::after { display: none; }
+  .tablet { width: 100%; } .phone { display: none; } .pen { display: none; }
+}
